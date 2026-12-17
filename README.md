@@ -7,6 +7,8 @@ pick the result you want from a dropdown, adjust the sliders and compare the
 original with the result side by side. Every algorithm is written from
 scratch with NumPy (no `cv2.Sobel`, `cv2.medianBlur`, `scipy.ndimage`, ...).
 
+**Live demo:** [https://imagelab-dip-pro.vercel.app](https://imagelab-dip-pro.vercel.app)
+
 ## Setup and run
 
 **Requirements:** Python 3.10 or newer (3.12 recommended), pip, and a browser.
@@ -65,15 +67,13 @@ with `Ctrl+C`.
 The project is a FastAPI application and Vercel can detect its `main.py`
 entry point and install packages from `requirements.txt`.
 
-1. Import `https://github.com/AbdullahAhmedNar/DIP_PRO` from the Vercel
-   dashboard.
-2. Keep the project root as the Root Directory and leave the build command
-   and output directory unset.
-3. Deploy with the free Hobby plan.
+The project is deployed on Vercel Hobby and connected to the
+[GitHub repository](https://github.com/AbdullahAhmedNar/DIP_PRO). Pushes to
+`main` create a new deployment.
 
 Vercel Functions accept request bodies up to 4.5 MB by default. To stay below
 that limit, uploads are capped at 4 MiB on Vercel; local runs retain the 20 MB
-limit.
+limit. Hobby usage is subject to Vercel's current plan quotas and terms.
 
 ### Troubleshooting
 
