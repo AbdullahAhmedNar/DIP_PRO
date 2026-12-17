@@ -441,7 +441,7 @@
       <section class="card card-pad upload-card" aria-labelledby="uploadTitle">
         <div class="section-heading">
           <div class="section-title-wrap"><span class="step-number">01</span><h2 class="section-title" id="uploadTitle">Add an image</h2></div>
-          <span class="subtle-label">JPG or PNG · up to 20 MB</span>
+          <span class="subtle-label" id="uploadLimit">JPG or PNG · up to 4 MB</span>
         </div>
         <label class="dropzone" id="dropzone" for="file" tabindex="0">
           <span class="upload-symbol" id="uploadSymbol"></span>
@@ -719,15 +719,35 @@
   const downloadInline = document.getElementById("downloadInline");
   const statusEl = document.getElementById("status");
   const zoomLevel = document.getElementById("zoomLevel");
+  const uploadLimitEl = document.getElementById("uploadLimit");
   const state = {
     originalBlob: null, currentBlob: null, originalURL: null, resultURL: null,
-    steps: [], requestId: 0, busy: false, category: "basic", filter: "grayscale", zoom: 1
+    steps: [], requestId: 0, busy: false, category: "basic", filter: "grayscale", zoom: 1,
+    maxUploadBytes: 4 * 1024 * 1024
   };
 
   function formatBytes(bytes) {
     if (bytes < 1024) return bytes + " B";
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
     return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+  function loadUploadLimit() {
+    fetch("/api/health")
+      .then(function (response) {
+        if (!response.ok) throw new Error("Server returned " + response.status + ".");
+        return response.json();
+      })
+      .then(function (data) {
+        const limit = Number(data.max_upload_bytes);
+        if (!Number.isFinite(limit) || limit <= 0) throw new Error("The server returned an invalid upload limit.");
+        state.maxUploadBytes = limit;
+        const megabytes = limit / (1024 * 1024);
+        const formatted = Number.isInteger(megabytes) ? String(megabytes) : megabytes.toFixed(1);
+        uploadLimitEl.textContent = "JPG or PNG · up to " + formatted + " MB";
+      })
+      .catch(function (error) {
+        showStatus("Could not load upload settings: " + error.message + " The safe 4 MB limit applies.", true);
+      });
   }
   function showStatus(message, isError) {
     statusEl.innerHTML = icon(isError ? "error" : "success") + "<span></span>";
@@ -882,7 +902,10 @@
       (extensionName === "png" && ["image/png", "image/x-png"].indexOf(file.type) >= 0) ||
       (extensionName !== "png" && ["image/jpeg", "image/jpg", "image/pjpeg"].indexOf(file.type) >= 0));
     if (!validType) { showStatus("Choose a JPG or PNG image to continue.", true); return; }
-    if (file.size > 20 * 1024 * 1024) { showStatus("This image is larger than the 20 MB upload limit.", true); return; }
+    if (file.size > state.maxUploadBytes) {
+      showStatus("This image exceeds the " + formatBytes(state.maxUploadBytes) + " upload limit.", true);
+      return;
+    }
     if (file.size === 0) { showStatus("This file is empty. Choose another image.", true); return; }
 
     state.requestId += 1;
@@ -1041,6 +1064,7 @@
   renderSliders();
   renderSteps();
   setBusy(false);
+  loadUploadLimit();
 
   fileInput.addEventListener("change", function () {
     if (fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);

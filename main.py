@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +39,7 @@ STATIC_DIR = BASE_DIR / "frontend"
 # to bound the memory used by the convolution / median / KNN operations.
 MAX_SIDE = 1280
 KNN_MAX_SIDE = 900
-MAX_UPLOAD_BYTES = 20 * 1024 * 1024          # 20 MB
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024 if os.getenv("VERCEL") == "1" else 20 * 1024 * 1024
 
 app = FastAPI(title="ImageLab Digital Image Processing Studio", version="1.0")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -47,7 +48,8 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 def _open_image(data: bytes, max_side: int) -> np.ndarray:
     """Decode the uploaded bytes and return an RGB numpy array."""
     if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="Image is too large (max 20 MB).")
+        limit_mb = MAX_UPLOAD_BYTES / (1024 * 1024)
+        raise HTTPException(status_code=413, detail=f"Image is too large (max {limit_mb:g} MB).")
     try:
         pil = Image.open(io.BytesIO(data))
         pil.load()
@@ -74,7 +76,12 @@ def index() -> FileResponse:
 @app.get("/api/health")
 def health() -> dict:
     """Small endpoint used to check that the server is running."""
-    return {"status": "ok", "max_side": MAX_SIDE, "knn_max_side": KNN_MAX_SIDE}
+    return {
+        "status": "ok",
+        "max_side": MAX_SIDE,
+        "knn_max_side": KNN_MAX_SIDE,
+        "max_upload_bytes": MAX_UPLOAD_BYTES,
+    }
 
 
 @app.post("/api/apply")

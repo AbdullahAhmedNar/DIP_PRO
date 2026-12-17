@@ -11,3 +11,6 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
+
+# Vercel project settings
+.vercel/

@@ -60,6 +60,21 @@ Open <http://127.0.0.1:8000> in the browser. Upload a JPG/PNG image, choose
 the result you want, tune the sliders and click **Apply**. Stop the server
 with `Ctrl+C`.
 
+## Deploy on Vercel
+
+The project is a FastAPI application and Vercel can detect its `main.py`
+entry point and install packages from `requirements.txt`.
+
+1. Import `https://github.com/AbdullahAhmedNar/DIP_PRO` from the Vercel
+   dashboard.
+2. Keep the project root as the Root Directory and leave the build command
+   and output directory unset.
+3. Deploy with the free Hobby plan.
+
+Vercel Functions accept request bodies up to 4.5 MB by default. To stay below
+that limit, uploads are capped at 4 MiB on Vercel; local runs retain the 20 MB
+limit.
+
 ### Troubleshooting
 
 * `ensurepip is not available` / `No module named venv` on Debian or Ubuntu:
